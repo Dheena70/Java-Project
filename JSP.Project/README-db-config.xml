@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Minimal README note: configure Tomcat Resource or set environment variables DB_URL, DB_USER, DB_PASS -->
+<project-config>
+  <note>
+    Configure your DataSource in Tomcat's context.xml or set environment variables:
+    DB_URL (e.g. jdbc:mysql://localhost:3306/studentjsp), DB_USER, DB_PASS.
+  </note>
+</project-config>
