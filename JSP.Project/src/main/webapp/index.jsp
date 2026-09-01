@@ -444,7 +444,7 @@
   password="Thilsh70$"/>
 
 <sql:query var="idList" dataSource="${myDatabase}">
-    SELECT id FROM student ORDER BY id ASC;
+    SELECT id, first_name, last_name, department FROM student ORDER BY id ASC;
 </sql:query>
 
 <div class="dashboard-container">
@@ -556,17 +556,20 @@
                 </div>
                 <div class="card-body">
                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-                        Select a student ID to review the profile details before confirming permanent deletion.
+                        Type Name, ID or Dept below to instantly filter and select a student profile to delete.
                     </p>
                     <form action="ConfirmDelete.jsp" method="GET">
                         <div class="form-group">
-                            <label class="form-label">Select Student ID</label>
+                            <label class="form-label">Search Student to Delete (ID / Name / Dept)</label>
+                            <div style="margin-bottom: 8px;">
+                                <input type="text" id="deleteSearchInput" class="form-control" placeholder="🔍 Type Name, ID or Dept to filter..." oninput="filterDropdown('deleteSearchInput', 'deleteSelect')" style="padding: 9px 12px; font-size: 13px;">
+                            </div>
                             <div class="input-wrapper">
-                                <i class="fa-solid fa-id-badge"></i>
-                                <select name="student_id" class="form-control" required>
-                                    <option value="" disabled selected>-- Select ID to Delete --</option>
+                                <i class="fa-solid fa-user-xmark"></i>
+                                <select name="student_id" id="deleteSelect" class="form-control" required>
+                                    <option value="" disabled selected>-- Select Student (ID, Name, Dept) --</option>
                                     <c:forEach var="idRow" items="${idList.rows}">
-                                        <option value="${idRow.id}">Student ID: #${idRow.id}</option>
+                                        <option value="${idRow.id}">#${idRow.id} - ${idRow.first_name} ${idRow.last_name} (${idRow.department})</option>
                                     </c:forEach>
                                 </select>
                             </div>
@@ -608,14 +611,17 @@
                 <div class="card-body">
                     <!-- Search Step -->
                     <form action="index.jsp" method="GET">
-                        <label class="form-label">Find Student to Edit</label>
+                        <label class="form-label">Search Student Detail (ID / Name / Dept)</label>
+                        <div style="margin-bottom: 8px;">
+                            <input type="text" id="updateSearchInput" class="form-control" placeholder="🔍 Type Name, ID or Dept (e.g. Dheena, Computer Science, 17)..." oninput="filterDropdown('updateSearchInput', 'updateSelect')" style="padding: 9px 12px; font-size: 13px;">
+                        </div>
                         <div class="search-row">
                             <div class="input-wrapper">
                                 <i class="fa-solid fa-magnifying-glass"></i>
-                                <select name="idinput" class="form-control">
-                                    <option value="">-- Choose Student ID --</option>
+                                <select name="idinput" id="updateSelect" class="form-control">
+                                    <option value="">-- Choose Student (ID, Name, Dept) --</option>
                                     <c:forEach var="idRow" items="${idList.rows}">
-                                        <option value="${idRow.id}" ${param.idinput == idRow.id ? 'selected' : ''}>Student ID: #${idRow.id}</option>
+                                        <option value="${idRow.id}" ${param.idinput == idRow.id ? 'selected' : ''}>#${idRow.id} - ${idRow.first_name} ${idRow.last_name} (${idRow.department})</option>
                                     </c:forEach>
                                 </select>
                             </div>
@@ -754,6 +760,36 @@ function validateUpdateForm() {
         return false;
     }
     return true;
+}
+
+function filterDropdown(inputId, selectId) {
+    var filter = document.getElementById(inputId).value.toLowerCase().trim();
+    var select = document.getElementById(selectId);
+    var options = select.options;
+    var matchCount = 0;
+    var firstMatchIndex = -1;
+
+    for (var i = 0; i < options.length; i++) {
+        var opt = options[i];
+        if (opt.value === "") {
+            opt.hidden = false;
+            opt.disabled = false;
+            continue;
+        }
+        var text = opt.text.toLowerCase();
+        if (filter === "" || text.indexOf(filter) > -1) {
+            opt.hidden = false;
+            opt.disabled = false;
+            matchCount++;
+            if (firstMatchIndex === -1) firstMatchIndex = i;
+        } else {
+            opt.hidden = true;
+            opt.disabled = true;
+        }
+    }
+    if (filter !== "" && matchCount > 0 && firstMatchIndex !== -1) {
+        select.selectedIndex = firstMatchIndex;
+    }
 }
 </script>
 

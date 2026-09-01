@@ -1,0 +1,26 @@
+CREATE DATABASE IF NOT EXISTS studentjsp;
+
+USE studentjsp;
+
+CREATE TABLE IF NOT EXISTS student (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    register_number VARCHAR(50) NOT NULL,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+
+    email VARCHAR(100) NOT NULL,
+
+    gender VARCHAR(10) NOT NULL,
+
+    department VARCHAR(100) NOT NULL,
+
+    cgpa DECIMAL(3,2) NOT NULL,
+
+    phone_number VARCHAR(10) NOT NULL,
+
+    date_of_birth DATE NOT NULL,
+
+    UNIQUE KEY uq_register_number (register_number),
+    UNIQUE KEY uq_email (email)
+);
